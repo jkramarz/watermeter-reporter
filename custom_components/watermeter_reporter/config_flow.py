@@ -42,17 +42,16 @@ class WatermeterReporterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             ),
         )
 
-    async def async_step_reconfigure(self, user_input=None, entry=None) -> FlowResult:
+    async def async_step_reconfigure(self, user_input=None) -> FlowResult:
         """Handle a reconfiguration flow."""
+        entry = self._get_reconfigure_entry()
+
         if user_input is not None:
-            self.hass.config_entries.async_update_entry(
+            return self.async_update_reload_and_abort(
                 entry,
-                data={
-                    **entry.data,
-                    **user_input,
-                },
+                data_updates=user_input,
+                reason="reconfiguration_complete",
             )
-            return self.async_abort(reason="reconfiguration_complete")
 
         return self.async_show_form(
             step_id="reconfigure",
